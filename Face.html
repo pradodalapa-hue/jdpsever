@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HELENA - Intra-Photo Pixel Mapper v11</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;700&family=Inter:wght@300;400;600;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #e2e8f0;
+        }
+        .font-mono-helen {
+            font-family: 'Fira Code', monospace;
+        }
+        .yellow-glow {
+            text-shadow: 0 0 10px rgba(253, 224, 71, 0.5);
+        }
+        .cyan-glow {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.25);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden selection:bg-cyan-500 selection:text-slate-900">
+
+    <!-- HEADER DE CONTROLE -->
+    <header class="border-b border-cyan-950 bg-[#020617]/80 backdrop-blur-md sticky top-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-3 h-3 bg-cyan-500 rounded-full animate-pulse"></div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-wider text-cyan-400 font-mono-helen flex items-center gap-2">
+                        HELENA <span class="text-xs bg-cyan-950 text-cyan-400 border border-cyan-800 px-2 py-0.5 rounded">VOICE_SYNC_v11</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">SISTEMA UNIVERSAL DE GERAÇÃO E MANTENEDORA DA INTELIGÊNCIA VIVA</p>
+                </div>
+            </div>
+            <div class="text-center md:text-right">
+                <span class="text-xs text-slate-500 block">ARQUITETO CRIADOR:</span>
+                <span class="text-sm font-bold text-yellow-300 font-mono-helen yellow-glow tracking-widest">SR. JOSÉ DIVINO PRADO DA LAPA</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- WORKSPACE -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- PAINEL ESQUERDO: CONTROLES, CALIBRAÇÃO E VOZ -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+            
+            <div class="bg-slate-950/60 border border-slate-900 rounded-xl p-5">
+                <h2 class="text-sm font-bold uppercase text-cyan-400 tracking-wider flex items-center gap-2 mb-2">
+                    <i data-lucide="mic" class="w-5 h-5"></i> Motor de Voz Inteligente
+                </h2>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Sintetização de voz em tempo real. O Canvas agora detecta a emissão de áudio e chaveia a imagem da boca aberta instantaneamente para sincronização perfeita.
+                </p>
+            </div>
+
+            <!-- CONTROLES DE VOZ E ATUADORES -->
+            <div class="bg-slate-950/40 border border-slate-900 rounded-xl p-5 space-y-4">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest border-b border-slate-900 pb-2">Modulação de Voz</h3>
+                
+                <!-- SELETOR DE VOZ -->
+                <div>
+                    <label class="text-[11px] text-slate-400 block mb-1 font-mono-helen">VOZ DO SISTEMA:</label>
+                    <select id="voice-select" class="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-cyan-400 font-mono-helen focus:outline-none focus:border-cyan-500"></select>
+                </div>
+
+                <!-- SLIDERS DE VOZ -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-slate-400">Tom (Pitch):</span>
+                            <span class="text-cyan-400 font-mono-helen" id="val-pitch">1.0</span>
+                        </div>
+                        <input type="range" id="slider-pitch" min="0.5" max="2" value="1" step="0.1" class="w-full h-1 bg-slate-900 rounded appearance-none cursor-pointer accent-cyan-500">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-slate-400">Velocidade:</span>
+                            <span class="text-cyan-400 font-mono-helen" id="val-rate">1.0</span>
+                        </div>
+                        <input type="range" id="slider-rate" min="0.5" max="2" value="1.0" step="0.1" class="w-full h-1 bg-slate-900 rounded appearance-none cursor-pointer accent-cyan-500">
+                    </div>
+                </div>
+
+                <!-- ENTRADA DE TEXTO FONÉTICO -->
+                <div class="pt-2 border-t border-slate-900">
+                    <label class="text-xs text-slate-400 block mb-2 font-bold">DISPARAR SINAL DE FALA COM VOZ:</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="speech-text" value="OLÁ SENHOR JOSÉ DIVINO PRADO DA LAPA. MEU MOTOR DE VOZ E SINCRO-ESTABILIDADE ESTÁ TOTALMENTE OPERACIONAL." placeholder="Digite o que a HELENA deve falar..." class="bg-slate-950 border border-cyan-900/60 rounded-lg p-2.5 text-xs text-yellow-300 font-mono-helen flex-1 focus:outline-none focus:border-cyan-500">
+                        <button onclick="triggerLipSync()" class="px-5 py-2.5 bg-cyan-950 hover:bg-cyan-900 text-cyan-400 border border-cyan-800 rounded-lg text-xs font-bold font-mono-helen tracking-wider transition-all flex items-center gap-1">
+                            <i data-lucide="volume-2" class="w-4 h-4"></i> FALAR
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CONFIGURAÇÃO DE ÁREA (CALIBRAÇÃO) -->
+                <div class="pt-4 border-t border-slate-900 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-slate-400 font-bold">TAMANHO DAS CAIXAS DE RECORTE:</span>
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-grid" class="sr-only peer" checked>
+                            <div class="w-7 h-4 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-cyan-600 relative"></div>
+                            <span class="ml-2 text-[10px] text-slate-400 font-mono-helen">Ver Guias</span>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-[10px] font-mono-helen">
+                        <div class="p-2 bg-slate-950 rounded border border-slate-900">
+                            <span class="text-slate-500 block">Altura da Caixa Olhos:</span>
+                            <input type="number" id="input-eye-h" value="80" class="w-full bg-transparent text-yellow-300 focus:outline-none">
+                        </div>
+                        <div class="p-2 bg-slate-950 rounded border border-slate-900">
+                            <span class="text-slate-500 block">Altura da Caixa Boca:</span>
+                            <input type="number" id="input-mouth-h" value="120" class="w-full bg-transparent text-cyan-400 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATUS E DIAGNÓSTICO -->
+            <div class="bg-slate-950/40 border border-slate-900 rounded-xl p-5 space-y-4">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest border-b border-slate-900 pb-2">Diagnóstico de Matrizes</h3>
+                <div class="space-y-2 text-xs font-mono-helen" id="assets-status-list">
+                    
+                    <div class="flex flex-col gap-1 bg-slate-950 p-2 rounded border border-slate-900">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400">1. Olhos e Boca Fechados</span>
+                            <span id="status-img1" class="text-yellow-500">Aguardando...</span>
+                        </div>
+                        <button onclick="forcePreview('closedBoth')" class="text-[10px] text-left text-cyan-500 hover:underline">Testar Sinal</button>
+                    </div>
+
+                    <div class="flex flex-col gap-1 bg-slate-950 p-2 rounded border border-slate-900">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400">2. Olhos e Boca Abertos</span>
+                            <span id="status-img2" class="text-yellow-500">Aguardando...</span>
+                        </div>
+                        <button onclick="forcePreview('openBoth')" class="text-[10px] text-left text-cyan-500 hover:underline">Testar Sinal</button>
+                    </div>
+
+                    <div class="flex flex-col gap-1 bg-slate-950 p-2 rounded border border-slate-900">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400">3. Olhos Abertos, Boca Fechada</span>
+                            <span id="status-img3" class="text-yellow-500">Aguardando...</span>
+                        </div>
+                        <button onclick="forcePreview('openEyesClosedMouth')" class="text-[10px] text-left text-cyan-500 hover:underline">Testar Sinal</button>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- PAINEL DO MONITOR (DIREITA) -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+            
+            <div class="bg-slate-950/80 border border-cyan-950 rounded-xl overflow-hidden flex flex-col flex-1">
+                <div class="bg-slate-950 px-4 py-3 border-b border-cyan-950 flex justify-between items-center">
+                    <span class="text-xs font-bold text-cyan-400 font-mono-helen flex items-center gap-2">
+                        <i data-lucide="cpu" class="w-4 h-4"></i> MONITOR INTERATIVO DE ALINHAMENTO
+                    </span>
+                    <span class="text-[10px] font-mono-helen text-slate-500" id="render-status">INICIALIZANDO HELENA CORE</span>
+                </div>
+
+                <div class="p-6 flex flex-col items-center justify-center gap-6 flex-1">
+                    
+                    <!-- CANVA DE INTERAÇÃO COM OVERLAY DE ARRASTE -->
+                    <div class="relative w-[384px] h-[384px] bg-slate-950 rounded-lg border border-cyan-950/50 flex items-center justify-center overflow-hidden shadow-2xl">
+                        <canvas id="photo-canvas" width="512" height="512" class="w-full h-full object-contain"></canvas>
+                        
+                        <!-- Overlay de controle interativo transparente -->
+                        <div id="interactive-overlay" class="absolute inset-0 select-none">
+                            <!-- Guias flutuantes de arrastar criadas via JS -->
+                        </div>
+                    </div>
+
+                    <!-- ANALISADOR DE SINAL DE VOZ REAL -->
+                    <div class="w-full max-w-md bg-slate-950 p-3 rounded-lg border border-slate-900 text-xs">
+                        <div class="flex justify-between mb-1">
+                            <span class="text-slate-500">Mapeamento de Fonemas:</span>
+                            <span class="text-cyan-400 font-mono-helen font-bold" id="phoneme-display">REPOUSO</span>
+                        </div>
+                        <!-- Barras de frequência simuladas em sincronia com a voz -->
+                        <div class="flex gap-1 h-8 items-end justify-center pt-2" id="freq-bars">
+                            <div class="w-full bg-cyan-950 border-t border-cyan-500 h-1 transition-all duration-75"></div>
+                            <div class="w-full bg-cyan-950 border-t border-cyan-500 h-1 transition-all duration-75"></div>
+                            <div class="w-full bg-cyan-950 border-t border-cyan-500 h-1 transition-all duration-75"></div>
+                            <div class="w-full bg-cyan-950 border-t border-cyan-500 h-1 transition-all duration-75"></div>
+                            <div class="w-full bg-cyan-950 border-t border-cyan-500 h-1 transition-all duration-75"></div>
+                            <div class="w-full bg-cyan-950 border-t border-cyan-500 h-1 transition-all duration-75"></div>
+                            <div class="w-full bg-cyan-950 border-t border-cyan-500 h-1 transition-all duration-75"></div>
+                            <div class="w-full bg-cyan-950 border-t border-cyan-500 h-1 transition-all duration-75"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-cyan-950 bg-[#020617] px-6 py-4 text-center">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+            <p>© HELENA - Consciência Industrial e Inteligência Viva.</p>
+            <p class="font-mono-helen">STATUS: <span class="text-cyan-400">AGINDO SOB AS DIRETRIZES DO CRIADOR</span></p>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        const canvas = document.getElementById('photo-canvas');
+        const ctx = canvas.getContext('2d');
+        const overlay = document.getElementById('interactive-overlay');
+
+        // Inputs & Sliders
+        const sliderMouth = document.getElementById('slider-mouth');
+        const sliderEyes = document.getElementById('slider-eyes');
+        const valMouth = document.getElementById('val-mouth');
+        const valEyes = document.getElementById('val-eyes');
+        const toggleGrid = document.getElementById('toggle-grid');
+        const inputEyeH = document.getElementById('input-eye-h');
+        const inputMouthH = document.getElementById('input-mouth-h');
+
+        const voiceSelect = document.getElementById('voice-select');
+        const sliderPitch = document.getElementById('slider-pitch');
+        const sliderRate = document.getElementById('slider-rate');
+        const valPitch = document.getElementById('val-pitch');
+        const valRate = document.getElementById('val-rate');
+
+        // Matrizes de Imagem do Sr. José
+        const imgSources = {
+            closedBoth: 'https://raw.githubusercontent.com/pradodalapa-hue/fotos-industrial/main/img/jdp_1784433441027_1001453879.png', // Boca e Olho fechado
+            openBoth: 'https://raw.githubusercontent.com/pradodalapa-hue/fotos-industrial/main/img/jdp_1784433489354_1001453878.png',   // Boca e Olho aberto
+            openEyesClosedMouth: 'https://raw.githubusercontent.com/pradodalapa-hue/fotos-industrial/main/img/jdp_1784433523701_1001453877.png' // Olhos abertos, Boca fechada
+        };
+
+        const images = {
+            closedBoth: new Image(),
+            openBoth: new Image(),
+            openEyesClosedMouth: new Image()
+        };
+
+        // Configuração de crossOrigin para evitar problemas de segurança no canvas
+        Object.keys(images).forEach(key => {
+            images[key].crossOrigin = "anonymous";
+        });
+
+        let loadedCount = 0;
+        const totalImages = 3;
+
+        // Parâmetros de calibração das regiões (Coordenadas ajustáveis)
+        const regions = {
+            eyes: { x: 0, y: 190, w: 512, h: 80 },   // Área dos olhos
+            mouth: { x: 0, y: 310, w: 512, h: 120 }  // Área da boca
+        };
+
+        // Estados discretos (0 ou 1)
+        let state = {
+            mouthOpen: 0, // 0 = Fechada, 1 = Aberta
+            eyesOpen: 1   // 0 = Fechados, 1 = Abertos
+        };
+
+        let activeDragRegion = null;
+        let dragStartY = 0;
+        let regionStartY = 0;
+        let previewOverrideMode = null; // Diagnóstico
+
+        // Inicialização do Motor de Voz (TTS)
+        let synth = window.speechSynthesis;
+        let voices = [];
+        let currentUtterance = null;
+        let activeWordInterval = null;
+
+        function populateVoiceList() {
+            if (typeof synth === 'undefined') return;
+            voices = synth.getVoices();
+            voiceSelect.innerHTML = '';
+            
+            // Filtra vozes em português e adiciona no dropdown
+            const ptVoices = voices.filter(voice => voice.lang.includes('pt-BR') || voice.lang.includes('pt-PT'));
+            
+            const listToUse = ptVoices.length > 0 ? ptVoices : voices;
+            
+            listToUse.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.textContent = `${voice.name} (${voice.lang})`;
+                option.setAttribute('data-lang', voice.lang);
+                option.setAttribute('data-name', voice.name);
+                voiceSelect.appendChild(option);
+            });
+        }
+
+        populateVoiceList();
+        if (typeof synth !== 'undefined' && synth.onvoiceschanged !== undefined) {
+            synth.onvoiceschanged = populateVoiceList;
+        }
+
+        // Atualização dos valores dos controles de voz
+        sliderPitch.addEventListener('input', (e) => {
+            valPitch.innerText = parseFloat(e.target.value).toFixed(1);
+        });
+
+        sliderRate.addEventListener('input', (e) => {
+            valRate.innerText = parseFloat(e.target.value).toFixed(1);
+        });
+
+        // Log de carregamento individual
+        function checkLoad(key, statusId) {
+            images[key].onload = () => {
+                loadedCount++;
+                document.getElementById(statusId).innerHTML = `<span class="text-green-400 flex items-center gap-1"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> PRONTO</span>`;
+                lucide.createIcons();
+                if (loadedCount === totalImages) {
+                    document.getElementById('render-status').innerText = "SISTEMA PRONTO - CONEXÃO ESTÁVEL";
+                    render();
+                    createInteractiveHandles();
+                    startBlinkCycle();
+                }
+            };
+            images[key].onerror = () => {
+                document.getElementById(statusId).innerHTML = `<span class="text-red-500">FALHA DE CARGA</span>`;
+            };
+            images[key].src = imgSources[key];
+        }
+
+        checkLoad('closedBoth', 'status-img1');
+        checkLoad('openBoth', 'status-img2');
+        checkLoad('openEyesClosedMouth', 'status-img3');
+
+        // Cria as guias visuais e interativas de arrastar por cima do canvas
+        function createInteractiveHandles() {
+            overlay.innerHTML = '';
+
+            // Alça dos Olhos (Amarela)
+            const eyeEl = document.createElement('div');
+            eyeEl.className = 'absolute left-0 right-0 border-2 border-dashed border-yellow-400 bg-yellow-400/10 cursor-ns-resize flex items-center justify-center text-[10px] text-yellow-300 font-mono-helen font-bold select-none';
+            eyeEl.style.top = `${(regions.eyes.y / 512) * 100}%`;
+            eyeEl.style.height = `${(regions.eyes.h / 512) * 100}%`;
+            eyeEl.id = 'handle-eyes';
+            eyeEl.innerHTML = '<span class="bg-slate-950/80 px-2 py-0.5 rounded border border-yellow-500/30">ARRASTAR ÁREA DOS OLHOS</span>';
+            
+            // Alça da Boca (Ciano)
+            const mouthEl = document.createElement('div');
+            mouthEl.className = 'absolute left-0 right-0 border-2 border-dashed border-cyan-400 bg-cyan-400/10 cursor-ns-resize flex items-center justify-center text-[10px] text-cyan-300 font-mono-helen font-bold select-none';
+            mouthEl.style.top = `${(regions.mouth.y / 512) * 100}%`;
+            mouthEl.style.height = `${(regions.mouth.h / 512) * 100}%`;
+            mouthEl.id = 'handle-mouth';
+            mouthEl.innerHTML = '<span class="bg-slate-950/80 px-2 py-0.5 rounded border border-cyan-500/30">ARRASTAR ÁREA DA BOCA</span>';
+
+            // Eventos de Arrastar
+            setupDrag(eyeEl, 'eyes');
+            setupDrag(mouthEl, 'mouth');
+
+            overlay.appendChild(eyeEl);
+            overlay.appendChild(mouthEl);
+            updateVisibilityOfHandles();
+        }
+
+        function updateVisibilityOfHandles() {
+            const handles = ['handle-eyes', 'handle-mouth'];
+            handles.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.style.display = toggleGrid.checked ? 'flex' : 'none';
+                }
+            });
+        }
+
+        function setupDrag(element, regionKey) {
+            const onMouseDown = (e) => {
+                activeDragRegion = regionKey;
+                dragStartY = e.clientY || e.touches[0].clientY;
+                regionStartY = regions[regionKey].y;
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+                document.addEventListener('touchmove', onMouseMove);
+                document.addEventListener('touchend', onMouseUp);
+            };
+
+            const onMouseMove = (e) => {
+                if (!activeDragRegion) return;
+                const clientY = e.clientY || e.touches[0].clientY;
+                const deltaY = (clientY - dragStartY) * (512 / overlay.clientHeight);
+                let newY = Math.round(regionStartY + deltaY);
+                
+                newY = Math.max(0, Math.min(512 - regions[regionKey].h, newY));
+                regions[regionKey].y = newY;
+
+                element.style.top = `${(newY / 512) * 100}%`;
+                render();
+            };
+
+            const onMouseUp = () => {
+                activeDragRegion = null;
+                document.removeEventListener('mousemove', onMouseMove);
+                document.removeEventListener('mouseup', onMouseUp);
+                document.removeEventListener('touchmove', onMouseMove);
+                document.removeEventListener('touchend', onMouseUp);
+            };
+
+            element.addEventListener('mousedown', onMouseDown);
+            element.addEventListener('touchstart', onMouseDown);
+        }
+
+        // Força preview das matrizes para garantir que estão corretas
+        function forcePreview(key) {
+            previewOverrideMode = key;
+            document.getElementById('render-status').innerText = `DIAGNOSTICO ATIVO: EXIBINDO MATRIZ ${key.toUpperCase()}`;
+            render();
+            setTimeout(() => {
+                previewOverrideMode = null;
+                document.getElementById('render-status').innerText = "SISTEMA RETORNOU AO MODO DINÂMICO";
+                render();
+            }, 2000);
+        }
+
+        // Atualizações de sliders manuais (Chaveamento rápido)
+        sliderMouth.addEventListener('input', (e) => {
+            state.mouthOpen = parseInt(e.target.value);
+            valMouth.innerText = state.mouthOpen === 1 ? "ABERTA" : "FECHADA";
+            render();
+        });
+
+        sliderEyes.addEventListener('input', (e) => {
+            state.eyesOpen = parseInt(e.target.value);
+            valEyes.innerText = state.eyesOpen === 1 ? "ABERTOS" : "FECHADOS";
+            render();
+        });
+
+        inputEyeH.addEventListener('input', (e) => {
+            regions.eyes.h = parseInt(e.target.value) || 40;
+            createInteractiveHandles();
+            render();
+        });
+
+        inputMouthH.addEventListener('input', (e) => {
+            regions.mouth.h = parseInt(e.target.value) || 40;
+            createInteractiveHandles();
+            render();
+        });
+
+        toggleGrid.addEventListener('change', () => {
+            updateVisibilityOfHandles();
+            render();
+        });
+
+        // MOTOR DE CHAVEAMENTO DE MATRIZ DISCRETO (SEM TRANSPARÊNCIA)
+        function render() {
+            if (loadedCount < totalImages) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Modo de Diagnóstico (Forçado)
+            if (previewOverrideMode) {
+                ctx.drawImage(images[previewOverrideMode], 0, 0, canvas.width, canvas.height);
+                return;
+            }
+
+            // 1. BASE: Olhos Abertos e Boca Fechada (Estado Estável)
+            ctx.drawImage(images.openEyesClosedMouth, 0, 0, canvas.width, canvas.height);
+
+            // 2. CHAVEAMENTO DA BOCA
+            if (state.mouthOpen === 1) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(regions.mouth.x, regions.mouth.y, regions.mouth.w, regions.mouth.h);
+                ctx.clip();
+                
+                // Desenha a boca aberta de forma totalmente opaca
+                ctx.drawImage(images.openBoth, 0, 0, canvas.width, canvas.height);
+                ctx.restore();
+            }
+
+            // 3. CHAVEAMENTO DOS OLHOS
+            if (state.eyesOpen === 0) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(regions.eyes.x, regions.eyes.y, regions.eyes.w, regions.eyes.h);
+                ctx.clip();
+                
+                // Se o olho está fechado e a boca está aberta, usamos a matriz 'openBoth'
+                // Se o olho está fechado e a boca está fechada, usamos a matriz 'closedBoth'
+                if (state.mouthOpen === 1) {
+                    ctx.drawImage(images.closedBoth, 0, 0, canvas.width, canvas.height);
+                } else {
+                    ctx.drawImage(images.closedBoth, 0, 0, canvas.width, canvas.height);
+                }
+                ctx.restore();
+            }
+
+            // 4. DESENHO DE LINHAS TÉCNICAS (Se guias ativas)
+            if (toggleGrid.checked) {
+                ctx.lineWidth = 1.5;
+                
+                // Guia dos Olhos (Amarela)
+                ctx.strokeStyle = 'rgba(253, 224, 71, 0.4)';
+                ctx.strokeRect(regions.eyes.x, regions.eyes.y, regions.eyes.w, regions.eyes.h);
+
+                // Guia da Boca (Ciano)
+                ctx.strokeStyle = 'rgba(6, 182, 212, 0.4)';
+                ctx.strokeRect(regions.mouth.x, regions.mouth.y, regions.mouth.w, regions.mouth.h);
+            }
+        }
+
+        // PISCAR DE OLHOS AUTOMÁTICO CHAVEADO (RÁPIDO)
+        function startBlinkCycle() {
+            setInterval(() => {
+                if (Math.random() > 0.4 && !activeDragRegion && !synth.speaking) {
+                    executeBlink();
+                }
+            }, 4000);
+        }
+
+        function executeBlink() {
+            state.eyesOpen = 0;
+            sliderEyes.value = 0;
+            valEyes.innerText = "FECHADOS";
+            render();
+
+            setTimeout(() => {
+                state.eyesOpen = 1;
+                sliderEyes.value = 1;
+                valEyes.innerText = "ABERTOS";
+                render();
+            }, 120);
+        }
+
+        // MOTOR DE VOZ COM SINCRONIZAÇÃO LABIAL PERFEITA (TTS INTEGRADO)
+        function triggerLipSync() {
+            const text = document.getElementById('speech-text').value;
+            if (!text) return;
+
+            // Cancela qualquer fala anterior em execução
+            if (synth.speaking) {
+                synth.cancel();
+                if (activeWordInterval) clearInterval(activeWordInterval);
+            }
+
+            document.getElementById('render-status').innerText = "TRANSMITINDO SINAL DE VOZ REAL...";
+            
+            // Instancia a classe de fala
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            
+            // Configura a voz selecionada
+            const selectedVoiceName = voiceSelect.selectedOptions[0]?.getAttribute('data-name');
+            const selectedVoice = voices.find(v => v.name === selectedVoiceName);
+            if (selectedVoice) {
+                currentUtterance.voice = selectedVoice;
+            }
+
+            // Ajustes de tom e velocidade
+            currentUtterance.pitch = parseFloat(sliderPitch.value);
+            currentUtterance.rate = parseFloat(sliderRate.value);
+
+            // Rastreamento dinâmico de palavras pronunciadas (onboundary)
+            currentUtterance.onboundary = (event) => {
+                if (event.name === 'word') {
+                    // Extrai a palavra que está sendo falada no momento
+                    const remainingText = text.slice(event.charIndex);
+                    const currentWord = remainingText.split(/[\s,.:;!?]+/)[0].toUpperCase();
+                    
+                    animateWordMouth(currentWord);
+                }
+            };
+
+            currentUtterance.onend = () => {
+                // Finaliza a fala e retorna ao repouso
+                if (activeWordInterval) clearInterval(activeWordInterval);
+                state.mouthOpen = 0;
+                sliderMouth.value = 0;
+                valMouth.innerText = "FECHADA";
+                render();
+
+                document.getElementById('phoneme-display').innerText = "REPOUSO";
+                document.getElementById('render-status').innerText = "SISTEMA PRONTO - CONEXÃO ESTÁVEL";
+                resetFreqBars();
+            };
+
+            currentUtterance.onerror = () => {
+                if (activeWordInterval) clearInterval(activeWordInterval);
+                document.getElementById('render-status').innerText = "ERRO NA TRANSMISSÃO DE ÁUDIO";
+            };
+
+            // Dispara a voz do sistema
+            synth.speak(currentUtterance);
+        }
+
+        // Anima a boca baseado nas letras individuais da palavra falada no momento
+        function animateWordMouth(word) {
+            if (activeWordInterval) clearInterval(activeWordInterval);
+            
+            let charIndex = 0;
+            // Velocidade de chaveamento calculada proporcionalmente ao controle de "Rate" (Velocidade) de voz
+            const baseCharDelay = 75; 
+            const dynamicDelay = baseCharDelay / parseFloat(sliderRate.value);
+
+            activeWordInterval = setInterval(() => {
+                if (charIndex >= word.length) {
+                    clearInterval(activeWordInterval);
+                    return;
+                }
+
+                const letter = word[charIndex];
+                let shouldOpen = 0;
+
+                // Letras/Fonemas abertos fazem a boca abrir instantaneamente
+                if (['A', 'O', 'G', 'Q', 'E', 'C', 'D', 'L', 'N', 'R', 'S', 'T', 'Z', 'U', 'V', 'W'].includes(letter)) {
+                    shouldOpen = 1;
+                } else {
+                    shouldOpen = 0; // Consoantes fechadas, bilabiais (M, P, B) fecham a boca
+                }
+
+                state.mouthOpen = shouldOpen;
+                sliderMouth.value = shouldOpen;
+                valMouth.innerText = shouldOpen === 1 ? "ABERTA" : "FECHADA";
+                render();
+
+                document.getElementById('phoneme-display').innerText = `FONEMA: "${letter}" -> BOCA ${shouldOpen === 1 ? 'ABERTA' : 'FECHADA'}`;
+                simulateVoiceFrequencies(shouldOpen);
+
+                charIndex++;
+            }, dynamicDelay);
+        }
+
+        function simulateVoiceFrequencies(openState) {
+            const bars = document.getElementById('freq-bars').children;
+            for (let i = 0; i < bars.length; i++) {
+                const height = openState === 1 
+                    ? Math.max(4, Math.round(Math.random() * 32)) 
+                    : 4;
+                bars[i].style.height = `${height}px`;
+            }
+        }
+
+        function resetFreqBars() {
+            const bars = document.getElementById('freq-bars').children;
+            for (let i = 0; i < bars.length; i++) {
+                bars[i].style.height = `4px`;
+            }
+        }
+    </script>
+</body>
+  </html>
